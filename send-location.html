@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>現在地を送信中</title>
+  </head>
+  <body>
+    <h2>現在地を送信中…</h2>
+
+    <script type="module">
+      // Firebase SDKを読み込み
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+      import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+      // Firebase設定
+      const firebaseConfig = {
+        apiKey: "AIzaSyCRLImu2oqJyj_727fMxhF6M9dKei1qJIU",
+        authDomain: "prime-wgn.firebaseapp.com",
+        projectId: "prime-wgn",
+      };
+
+      // Firebase初期化
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // 現在地をFirestoreに送信し続ける
+      navigator.geolocation.watchPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const timestamp = Date.now();
+
+          await setDoc(doc(db, "locations", "latest"), {
+            lat,
+            lng,
+            timestamp,
+          });
+
+          console.log("位置送信成功:", lat, lng);
+        },
+        (err) => {
+          alert("位置情報の取得に失敗しました。GPSをONにしてください。");
+          console.error(err);
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 10000,
+        }
+      );
+    </script>
+  </body>
+</html>
